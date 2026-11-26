@@ -58,11 +58,11 @@ FReply UPPGameSettingPanel::NativeOnFocusReceived(const FGeometry& InGeometry, c
 			ListView_Settings->NavigateToIndex(0);
 			ListView_Settings->SetSelectedIndex(0);
 
-			FReply::Handled();
+			return FReply::Handled();
 		}
 	}
 
-	return FReply::Unhandled();;
+	return FReply::Unhandled();
 }
 
 FString UPPGameSettingPanel::GetCollectionName()
