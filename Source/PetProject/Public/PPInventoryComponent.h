@@ -132,6 +132,7 @@ protected:
 
 private:
 	//non-equipped items
+	UPROPERTY()
 	TMap<UPPItem*, FPPItemData> Inventory;
 
 	//equipped items

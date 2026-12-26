@@ -16,33 +16,46 @@ TArray<AActor*> UPPInteractionComponent::GetObjectsArray()
 
 void UPPInteractionComponent::OnBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	UPPHeroComponent* HeroComponent = UPPHeroComponent::GetHeroComponent(GetOwner());
-
-	if (OtherActor && HeroComponent)
+	if (IsValid(OtherActor) && OtherActor->Implements<UPPInteractionInterface>())
 	{
-		if (OtherActor->Implements<UPPInteractionInterface>())
-		{
-			HeroComponent->AddAdditionalInputConfig(InputConfig);
-			ObjectsArray.Add(OtherActor);
-		}
+		ObjectsArray.AddUnique(OtherActor);
 	}
 }
 
 void UPPInteractionComponent::OnEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	UPPHeroComponent* HeroComponent = UPPHeroComponent::GetHeroComponent(GetOwner());
-
-	if (OtherActor && HeroComponent)
+	if (OverlappedComponent && OtherActor && OverlappedComponent->IsOverlappingActor(OtherActor))
 	{
-		if (OtherActor->Implements<UPPInteractionInterface>())
-		{
-			HeroComponent->RemoveInputConfig(InputConfig);
-			ObjectsArray.Remove(OtherActor);
-		}
+		return;
 	}
+
+	ObjectsArray.Remove(OtherActor);
 }
 
 UPPInteractionComponent* UPPInteractionComponent::GetInteractionComponentFromActor(AActor* InActor)
 {
 	return InActor ? InActor->FindComponentByClass<UPPInteractionComponent>() : nullptr;
+}
+
+AActor* UPPInteractionComponent::GetClosestInteractable() const
+{
+	const AActor* OwnerActor = GetOwner();
+	AActor* Closest = nullptr;
+	double BestDistance = TNumericLimits<double>::Max();
+
+	for (AActor* Actor : ObjectsArray)
+	{
+		if (IsValid(Actor) && IsValid(OwnerActor))
+		{
+			const double Distance = FVector::DistSquared(OwnerActor->GetActorLocation(), Actor->GetActorLocation());
+			
+			if (Distance < BestDistance)
+			{
+				BestDistance = Distance;
+				Closest = Actor;
+			}
+		}
+	}
+
+	return Closest;
 }

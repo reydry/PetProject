@@ -9,10 +9,13 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/InputSettings.h"
+#include "PPInventoryComponent.h"
 
 APPPlayerController::APPPlayerController()
 {
 	bShowMouseCursor = true;
+
+	InventoryComponent = CreateDefaultSubobject<UPPInventoryComponent>(TEXT("PPInventory"));
 }
 
 void APPPlayerController::BeginPlay()

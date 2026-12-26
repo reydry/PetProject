@@ -21,7 +21,7 @@ class PETPROJECT_API IPPInteractionInterface
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
-	void Interact();
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void Interact(AActor* Interactor);
 	
 };

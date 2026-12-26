@@ -10,7 +10,7 @@
 class UGameplayAbility;
 class APPBaseWeapon;
 
-UCLASS(Abstract, BlueprintType)
+UCLASS(BlueprintType)
 class PETPROJECT_API UPPItem : public UPrimaryDataAsset
 {
 	GENERATED_BODY()

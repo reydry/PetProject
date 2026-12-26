@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "EnhancedInputComponent.h"
 #include "Utils/PPUtils.h"
+#include "Components/PrimitiveComponent.h"
 #include "PPHeroComponent.generated.h"
 
 class UPPAbilityInputConfig;

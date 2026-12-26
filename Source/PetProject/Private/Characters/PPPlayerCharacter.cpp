@@ -35,7 +35,7 @@ void APPPlayerCharacter::PostInitializeComponents()
 		SphereComponent->SetSphereRadius(128.0f, true);
 		SphereComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 		SphereComponent->OnComponentBeginOverlap.AddUniqueDynamic(InteractionComponent, &UPPInteractionComponent::OnBeginOverlap);
-		SphereComponent->OnComponentEndOverlap.RemoveDynamic(InteractionComponent, &UPPInteractionComponent::OnEndOverlap);
+		SphereComponent->OnComponentEndOverlap.AddUniqueDynamic(InteractionComponent, &UPPInteractionComponent::OnEndOverlap);
 	}
 }
 
