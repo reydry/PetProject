@@ -21,7 +21,7 @@ public:
 
 	virtual void PostInitializeComponents() override;
 
-	void PossessedBy(AController* PlayerController) override;
+	void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera)

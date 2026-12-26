@@ -39,13 +39,12 @@ void APPPlayerCharacter::PostInitializeComponents()
 	}
 }
 
-void APPPlayerCharacter::PossessedBy(AController* PlayerController)
+void APPPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	Super::PossessedBy(PlayerController);
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	if (IsValid(HeroComponent))
+	if (IsValid(HeroComponent) && IsValid(AbilitySet))
 	{
-		HeroComponent->InitializePlayerInput(PlayerController->InputComponent, AbilitySet->Abilites);
+		HeroComponent->InitializePlayerInput(PlayerInputComponent, AbilitySet->Abilites);
 	}
 }
-
