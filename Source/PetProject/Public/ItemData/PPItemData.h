@@ -48,3 +48,5 @@ public:
 	UFUNCTION(BlueprintPure)
 	bool IsSpell() const;
 };
+
+

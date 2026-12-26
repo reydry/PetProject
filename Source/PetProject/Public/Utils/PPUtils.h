@@ -23,7 +23,7 @@ enum class EPPAbilityInputID
 	Interact
 };
 
-USTRUCT()
+USTRUCT(BlueprintType)
 struct FPPAbilityInput
 {
 	GENERATED_BODY()
@@ -41,6 +41,20 @@ struct FPPAbilityInput
 	ETriggerEvent ReleasedEvent = ETriggerEvent::None;
 };
 
+USTRUCT(BlueprintType)
+struct FPPAbilityInfo
+{
+
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly)
+	FPPAbilityInput AbilityInput;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UGameplayAbility> AbilityClass;
+};
+
 UCLASS(BlueprintType)
 class UPPAbilityInputConfig : public UDataAsset
 {
@@ -49,6 +63,7 @@ class UPPAbilityInputConfig : public UDataAsset
 public:
 	UPROPERTY(EditDefaultsOnly)
 	TArray<FPPAbilityInput> Inputs;
+
 };
 
 UCLASS(BlueprintType, Blueprintable)
@@ -63,4 +78,14 @@ public:
 private:
 	static FVector GetLocationUnderCursor(const APlayerController* InController);
 	static FVector GetCameraLocation(const APlayerController* InController);
+};
+
+UCLASS(Blueprintable)
+class PETPROJECT_API UPPGameplayAbilitySet : public UDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly, Category = "AbilitySet")
+	TArray<FPPAbilityInfo> Abilites;
 };

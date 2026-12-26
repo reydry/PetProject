@@ -1,12 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Characters/PPPlayerCharacter.h"
-#include "Components/PPCameraLockComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PPHeroComponent.h"
 #include "Components/PPInteractionComponent.h"
 #include "Components/SphereComponent.h"
+#include "Utils/PPUtils.h"
 
 APPPlayerCharacter::APPPlayerCharacter()
 {
@@ -21,20 +21,9 @@ APPPlayerCharacter::APPPlayerCharacter()
 	TopDownCameraComponent->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	TopDownCameraComponent->bUsePawnControlRotation = false;
 
-	CameraLockComponent = CreateDefaultSubobject<UPPCameraLockComponent>(TEXT("CameraLockComponent"));
 	HeroComponent = CreateDefaultSubobject<UPPHeroComponent>(TEXT("HeroComponent"));
 	InteractionComponent = CreateDefaultSubobject<UPPInteractionComponent>(TEXT("InteractionComponent"));
 	SphereComponent = CreateDefaultSubobject<USphereComponent>(FName("SphereComponent"));
-}
-
-void APPPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
-	if (IsValid(HeroComponent))
-	{
-		HeroComponent->InitializePlayerInput(PlayerInputComponent);
-	}
 }
 
 void APPPlayerCharacter::PostInitializeComponents()
@@ -47,6 +36,16 @@ void APPPlayerCharacter::PostInitializeComponents()
 		SphereComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 		SphereComponent->OnComponentBeginOverlap.AddUniqueDynamic(InteractionComponent, &UPPInteractionComponent::OnBeginOverlap);
 		SphereComponent->OnComponentEndOverlap.RemoveDynamic(InteractionComponent, &UPPInteractionComponent::OnEndOverlap);
+	}
+}
+
+void APPPlayerCharacter::PossessedBy(AController* PlayerController)
+{
+	Super::PossessedBy(PlayerController);
+
+	if (IsValid(HeroComponent))
+	{
+		HeroComponent->InitializePlayerInput(PlayerController->InputComponent, AbilitySet->Abilites);
 	}
 }
 

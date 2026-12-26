@@ -19,9 +19,9 @@ class PETPROJECT_API APPPlayerCharacter : public APPCharacter
 public:
 	APPPlayerCharacter();
 
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
 	virtual void PostInitializeComponents() override;
+
+	void PossessedBy(AController* PlayerController) override;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera)
@@ -29,9 +29,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera)
 	USpringArmComponent* CameraBoom = nullptr;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	UPPCameraLockComponent* CameraLockComponent = nullptr;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UPPHeroComponent* HeroComponent = nullptr;

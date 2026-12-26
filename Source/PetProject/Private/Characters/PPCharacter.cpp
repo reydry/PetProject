@@ -6,7 +6,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "ItemData/PPItemData.h"
-#include "Components/PPCameraLockComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
@@ -28,8 +27,6 @@ APPCharacter::APPCharacter()
 
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = true;
-
-	Inventory = CreateDefaultSubobject<UPPInventoryComponent>(TEXT("Inventory"));
 }
 
 void APPCharacter::PossessedBy(AController* InController)
@@ -58,6 +55,7 @@ void APPCharacter::InitAbilitySystem(AController* InController)
 	}
 }
 
+//TODO: move to custom AbilitySystemComponent
 void APPCharacter::GetActiveAbilitiesWithTags(FGameplayTagContainer AbilityTagContainer, TArray<UGameplayAbility*>& ActiveAbilities)
 {
 	if (!IsValid(AbilitySystemComponent))
@@ -81,9 +79,14 @@ void APPCharacter::GetActiveAbilitiesWithTags(FGameplayTagContainer AbilityTagCo
 
 void APPCharacter::SetupAbilities()
 {
-	for (TPair<TSubclassOf<UGameplayAbility>, EPPAbilityInputID>& Ability : Abilities)
+	if (!IsValid(AbilitySet))
 	{
-		GiveAbility(Ability.Key, 0, static_cast<int32>(Ability.Value));
+		return;
+	}
+
+	for (FPPAbilityInfo& Ability : AbilitySet->Abilites)
+	{
+		GiveAbility(Ability.AbilityClass, 0, static_cast<int32>(Ability.AbilityInput.AbilityInputID));
 	}
 }
 
@@ -130,17 +133,4 @@ void APPCharacter::RemoveAbilities()
 UAbilitySystemComponent* APPCharacter::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent;
-}
-
-void APPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{
-	if (IsValid(PlayerInputComponent))
-	{
-		UPPHeroComponent* HeroComponent = UPPHeroComponent::GetHeroComponent(this);
-
-		if (IsValid(HeroComponent))
-		{
-			HeroComponent->InitializePlayerInput(PlayerInputComponent);
-		}
-	}
 }
