@@ -23,6 +23,9 @@ public:
 
 	ATTRIBUTE_ACCESSORS(UPPWeaponSet, Damage);
 
+	ATTRIBUTE_ACCESSORS(UPPWeaponSet, MaxRicochets);
+	ATTRIBUTE_ACCESSORS(UPPWeaponSet, RicochetDamageMultiplier);
+
 	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
 
 protected:
@@ -40,5 +43,13 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FGameplayAttributeData Damage;
+
+	/** How many times a bullet bounces off walls */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FGameplayAttributeData MaxRicochets;
+
+	/** The damage is multiplied by it after every ricochet */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	FGameplayAttributeData RicochetDamageMultiplier;
 
 };

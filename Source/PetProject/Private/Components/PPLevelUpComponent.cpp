@@ -4,6 +4,7 @@
 #include "Controllers/PPPlayerController.h"
 #include "PlayerState/PPRLPlayerState.h"
 #include "UI/PPLevelUpWidget.h"
+#include "Upgrades/PPUpgradeManagerComponent.h"
 
 namespace
 {
@@ -28,6 +29,7 @@ void UPPLevelUpComponent::BeginPlay()
 	}
 
 	RogueSet = State->GetRogueSet();
+	UpgradeManager = State->GetUpgradeManager();
 
 	if (IsValid(RogueSet))
 	{
@@ -47,7 +49,7 @@ void UPPLevelUpComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void UPPLevelUpComponent::HandleLevelUp()
 {
-	if (!IsValid(LevelUpWidgetClass) || RogueSet->GetHealth() <= 0.0f)
+	if (!IsValid(LevelUpWidgetClass) || !IsValid(UpgradeManager) || RogueSet->GetHealth() <= 0.0f)
 	{
 		return;
 	}
@@ -60,8 +62,16 @@ void UPPLevelUpComponent::HandleLevelUp()
 	}
 }
 
-void UPPLevelUpComponent::ShowNextChoice()
+bool UPPLevelUpComponent::ShowNextChoice()
 {
+	OfferedUpgrades = UpgradeManager->RollUpgrades(UPPLevelUpWidget::SlotCount);
+
+	if (OfferedUpgrades.IsEmpty())
+	{
+		PendingChoices = 0;
+		return false;
+	}
+
 	APPPlayerController* Controller = GetOwner<APPPlayerController>();
 
 	LevelUpWidget = CreateWidget<UPPLevelUpWidget>(Controller, LevelUpWidgetClass);
@@ -69,9 +79,10 @@ void UPPLevelUpComponent::ShowNextChoice()
 	if (!IsValid(LevelUpWidget))
 	{
 		PendingChoices = 0;
-		return;
+		return false;
 	}
 
+	LevelUpWidget->SetUpgrades(OfferedUpgrades);
 	LevelUpWidget->OnSlotSelected.AddDynamic(this, &ThisClass::HandleSlotSelected);
 	LevelUpWidget->AddToViewport(LevelUpWidgetZOrder);
 
@@ -79,6 +90,8 @@ void UPPLevelUpComponent::ShowNextChoice()
 
 	// Shows the cursor and focuses the first slot, see GetDesiredInputConfig of the widget
 	LevelUpWidget->ActivateWidget();
+
+	return true;
 }
 
 void UPPLevelUpComponent::HandleSlotSelected(int32 SlotIndex)
@@ -89,13 +102,9 @@ void UPPLevelUpComponent::HandleSlotSelected(int32 SlotIndex)
 	LevelUpWidget->RemoveFromParent();
 	LevelUpWidget = nullptr;
 
-	OnUpgradeSelected.Broadcast(SlotIndex);
+	UpgradeManager->GrantUpgrade(OfferedUpgrades[SlotIndex]);
 
-	if (PendingChoices > 0)
-	{
-		ShowNextChoice();
-	}
-	else
+	if (PendingChoices <= 0 || !ShowNextChoice())
 	{
 		GetOwner<APPPlayerController>()->ResumeFromMenu();
 	}

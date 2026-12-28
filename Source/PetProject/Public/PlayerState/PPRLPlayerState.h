@@ -7,6 +7,7 @@
 #include "PPRLPlayerState.generated.h"
 
 class UPPRogueSet;
+class UPPUpgradeManagerComponent;
 class UPPWeaponSet;
 
 UCLASS(BlueprintType, Blueprintable, notplaceable)
@@ -22,6 +23,13 @@ public:
 	
 	UFUNCTION(BlueprintPure)
 	UPPRogueSet* GetRogueSet();
+
+	UFUNCTION(BlueprintPure)
+	UPPUpgradeManagerComponent* GetUpgradeManager() const;
+
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPPUpgradeManagerComponent* UpgradeManager;
 
 private:
 	UPROPERTY()

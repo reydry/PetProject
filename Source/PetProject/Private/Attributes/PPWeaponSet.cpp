@@ -6,6 +6,7 @@
 
 UPPWeaponSet::UPPWeaponSet()
 {
+	InitRicochetDamageMultiplier(1.0f);
 }
 
 void UPPWeaponSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)

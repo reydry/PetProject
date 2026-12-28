@@ -7,12 +7,39 @@ void UPPLevelUpWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 
-	UPPUpgradeSlotWidget* UpgradeSlots[] = { UpgradeSlot0, UpgradeSlot1, UpgradeSlot2 };
+	const TStaticArray<UPPUpgradeSlotWidget*, SlotCount> UpgradeSlots = GetSlots();
 
-	for (int32 Index = 0; Index < UE_ARRAY_COUNT(UpgradeSlots); ++Index)
+	for (int32 Index = 0; Index < SlotCount; ++Index)
 	{
 		UpgradeSlots[Index]->OnClicked().AddUObject(this, &ThisClass::HandleSlotClicked, Index);
 	}
+}
+
+void UPPLevelUpWidget::SetUpgrades(const TArray<UPPUpgradeData*>& Upgrades)
+{
+	const TStaticArray<UPPUpgradeSlotWidget*, SlotCount> UpgradeSlots = GetSlots();
+
+	for (int32 Index = 0; Index < SlotCount; ++Index)
+	{
+		if (Upgrades.IsValidIndex(Index))
+		{
+			UpgradeSlots[Index]->SetUpgrade(Upgrades[Index]);
+		}
+		else
+		{
+			UpgradeSlots[Index]->SetVisibility(ESlateVisibility::Collapsed);
+		}
+	}
+}
+
+TStaticArray<UPPUpgradeSlotWidget*, UPPLevelUpWidget::SlotCount> UPPLevelUpWidget::GetSlots() const
+{
+	TStaticArray<UPPUpgradeSlotWidget*, SlotCount> UpgradeSlots;
+	UpgradeSlots[0] = UpgradeSlot0;
+	UpgradeSlots[1] = UpgradeSlot1;
+	UpgradeSlots[2] = UpgradeSlot2;
+
+	return UpgradeSlots;
 }
 
 TOptional<FUIInputConfig> UPPLevelUpWidget::GetDesiredInputConfig() const

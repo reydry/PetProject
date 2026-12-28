@@ -6,10 +6,10 @@
 
 class UPPLevelUpWidget;
 class UPPRogueSet;
+class UPPUpgradeData;
+class UPPUpgradeManagerComponent;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpgradeSelectedSignature, int32, SlotIndex);
-
-/** Lives on the player controller. Pauses the game on level up and lets the player pick one upgrade. */
+/** Lives on the player controller. Pauses the game on level up and lets the player pick one of the upgrades offered by the upgrade manager. */
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class PETPROJECT_API UPPLevelUpComponent : public UActorComponent
 {
@@ -17,10 +17,6 @@ class PETPROJECT_API UPPLevelUpComponent : public UActorComponent
 
 public:
 	UPPLevelUpComponent();
-
-	/** Called after the player picks an upgrade slot, the upgrade itself should be applied here */
-	UPROPERTY(BlueprintAssignable)
-	FOnUpgradeSelectedSignature OnUpgradeSelected;
 
 protected:
 	virtual void BeginPlay() override;
@@ -36,13 +32,20 @@ private:
 	UFUNCTION()
 	void HandleSlotSelected(int32 SlotIndex);
 
-	void ShowNextChoice();
+	/** False if there is nothing to offer */
+	bool ShowNextChoice();
 
 	UPROPERTY()
 	UPPRogueSet* RogueSet = nullptr;
 
 	UPROPERTY()
 	UPPLevelUpWidget* LevelUpWidget = nullptr;
+
+	UPROPERTY()
+	UPPUpgradeManagerComponent* UpgradeManager = nullptr;
+
+	UPROPERTY()
+	TArray<UPPUpgradeData*> OfferedUpgrades;
 
 	int32 PendingChoices = 0;
 };
