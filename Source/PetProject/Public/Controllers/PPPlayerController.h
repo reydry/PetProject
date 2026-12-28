@@ -8,6 +8,7 @@
 
 class UInputMappingContext;
 class UInputAction;
+class UPPInventoryComponent;
 struct FInputActionValue;
 
 UCLASS()
@@ -30,6 +31,9 @@ protected:
 	virtual void Look_Gamepad(const FInputActionValue& InputActionValue);
 
 protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPPInventoryComponent* InventoryComponent;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	UInputMappingContext* DefaultMappingContext;
 

@@ -17,19 +17,19 @@ UPPHeroComponent* UPPHeroComponent::GetHeroComponent(const AActor* Actor)
 
 void UPPHeroComponent::AddAdditionalInputConfig(UPPAbilityInputConfig* InConfig)
 {
-	if (APawn* Pawn = GetOwner<APawn>())
-	{
-		for (FPPAbilityInput& Input : InConfig->Inputs)
-		{
-			TArray<FInputBindingHandle> BindingHandles = BindAbilityAction(Input, this, &ThisClass::AbilityInputPressed, &ThisClass::AbilityInputReleased, Pawn->InputComponent);
-			TemporaryBindings.Add(Input.AbilityInputID, BindingHandles);
-		}
-	}
+	//if (APawn* Pawn = GetOwner<APawn>())
+	//{
+	//	for (FPPAbilityInput& Input : InConfig->Inputs)
+	//	{
+	//		TArray<FInputBindingHandle> BindingHandles = BindAbilityAction(Input, this, &ThisClass::AbilityInputPressed, &ThisClass::AbilityInputReleased, Pawn->InputComponent);
+	//		TemporaryBindings.Add(Input.AbilityInputID, BindingHandles);
+	//	}
+	//}
 }
 
 void UPPHeroComponent::RemoveInputConfig(UPPAbilityInputConfig* InConfig)
 {
-	if (APawn* Pawn = GetOwner<APawn>())
+	/*if (APawn* Pawn = GetOwner<APawn>())
 	{
 		if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(Pawn->InputComponent))
 		{
@@ -48,19 +48,14 @@ void UPPHeroComponent::RemoveInputConfig(UPPAbilityInputConfig* InConfig)
 				}
 			}
 		}
-	}
+	}*/
 }
 
-void UPPHeroComponent::InitializePlayerInput(UInputComponent* PlayerInputComponent)
+void UPPHeroComponent::InitializePlayerInput(UInputComponent* PlayerInputComponent, TArray<FPPAbilityInfo>& AbilityInfo)
 {
-	if (!IsValid(InputConfig))
+	for (FPPAbilityInfo& Input : AbilityInfo)
 	{
-		return;
-	}
-	
-	for (FPPAbilityInput& Input : InputConfig->Inputs)
-	{
-		BindAbilityAction(Input, this, &ThisClass::AbilityInputPressed, &ThisClass::AbilityInputReleased, PlayerInputComponent);
+		BindAbilityAction(Input.AbilityInput, this, &ThisClass::AbilityInputPressed, &ThisClass::AbilityInputReleased, PlayerInputComponent);
 	}
 }
 

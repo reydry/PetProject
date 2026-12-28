@@ -6,8 +6,6 @@
 #include "Components/ActorComponent.h"
 #include "PPInteractionComponent.generated.h"
 
-class UPPAbilityInputConfig;
-
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class PETPROJECT_API UPPInteractionComponent : public UActorComponent
 {
@@ -19,6 +17,9 @@ public:
 	UFUNCTION(BlueprintPure)
 	TArray<AActor*> GetObjectsArray();
 
+	UFUNCTION(BlueprintPure)
+	AActor* GetClosestInteractable() const;
+
 	UFUNCTION()
 	void OnBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	
@@ -29,8 +30,6 @@ public:
 	static UPPInteractionComponent* GetInteractionComponentFromActor(AActor* InActor);
 
 protected:
-	UPROPERTY(EditDefaultsOnly)
-	UPPAbilityInputConfig* InputConfig;
 
 private:
 	UPROPERTY()

@@ -28,6 +28,8 @@ void UPPInventoryComponent::AddItem(UPPItem* Item, FPPItemData ItemData, bool bA
 	{
 		FillEmptySlotWithItem(Item);
 	}
+
+	OnInventoryItemChangedDelegateHandle.Broadcast(Item, ItemData);
 }
 
 void UPPInventoryComponent::SetSlottedItem(UPPItem* Item, FPPItemSlot ItemSlot)

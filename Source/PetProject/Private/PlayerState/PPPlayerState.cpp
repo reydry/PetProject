@@ -3,7 +3,6 @@
 
 #include "PlayerState/PPPlayerState.h"
 #include "AbilitySystemComponent.h"
-#include "Attributes/PPSoulsSet.h"
 #include "Attributes/PPCharacterSet.h"
 #include "Attributes/PPWeaponSet.h"
 
