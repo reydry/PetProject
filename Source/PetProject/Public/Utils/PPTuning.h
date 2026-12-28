@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "HAL/IConsoleManager.h"
 
-/** Console variables to tune weapon upgrades and enemies in the running game. A negative value keeps the one from the asset. */
+/** Console variables to tune weapon upgrades, enemies and the player animation in the running game. A negative value keeps the one from the asset. */
 namespace PPTuning
 {
 	extern TAutoConsoleVariable<float> CVarRicochetMax;
@@ -46,6 +46,13 @@ namespace PPTuning
 	extern TAutoConsoleVariable<float> CVarEnemyBaseHealth;
 	extern TAutoConsoleVariable<float> CVarEnemyHealthPerLevel;
 	extern TAutoConsoleVariable<float> CVarEnemyLevelMultiplier;
+
+	// Procedural animation of the player, see UPPPlayerAnimInstance
+	extern TAutoConsoleVariable<int32> CVarAnimProcedural;
+	extern TAutoConsoleVariable<float> CVarAnimMaxStride;
+	extern TAutoConsoleVariable<float> CVarAnimTurnAngle;
+	extern TAutoConsoleVariable<float> CVarAnimLean;
+	extern TAutoConsoleVariable<float> CVarAnimRecoil;
 
 	float Get(const TAutoConsoleVariable<float>& Variable, float AssetValue);
 }

@@ -36,6 +36,12 @@ namespace PPTuning
 	TAutoConsoleVariable<float> CVarEnemyHealthPerLevel(TEXT("pp.Enemy.HealthPerLevel"), 20.0f, TEXT("The fixed number in the formula: bonus health = HealthPerLevel * LevelMultiplier * (level - 1)."), ECVF_Cheat);
 	TAutoConsoleVariable<float> CVarEnemyLevelMultiplier(TEXT("pp.Enemy.LevelMultiplier"), 1.0f, TEXT("The level multiplier in the formula: bonus health = HealthPerLevel * LevelMultiplier * (level - 1)."), ECVF_Cheat);
 
+	TAutoConsoleVariable<int32> CVarAnimProcedural(TEXT("pp.Anim.Procedural"), 1, TEXT("0 shows the player clips as they are."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarAnimMaxStride(TEXT("pp.Anim.MaxStride"), 1.3f, TEXT("How much longer the steps of the player can get, the rest of the speed is made by faster steps."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarAnimTurnAngle(TEXT("pp.Anim.TurnAngle"), 60.0f, TEXT("The standing player steps around when the aim is this far from the feet direction, degrees."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarAnimLean(TEXT("pp.Anim.Lean"), 6.0f, TEXT("How much the player leans when starting, stopping and changing direction, degrees."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarAnimRecoil(TEXT("pp.Anim.Recoil"), 4.0f, TEXT("How far a shot pushes the rifle back, centimeters."), ECVF_Cheat);
+
 	float Get(const TAutoConsoleVariable<float>& Variable, float AssetValue)
 	{
 		const float Value = Variable.GetValueOnGameThread();
