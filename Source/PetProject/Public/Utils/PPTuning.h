@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "HAL/IConsoleManager.h"
 
-/** Console variables to tune weapon upgrades in the running game. A negative value keeps the one from the asset. */
+/** Console variables to tune weapon upgrades and enemies in the running game. A negative value keeps the one from the asset. */
 namespace PPTuning
 {
 	extern TAutoConsoleVariable<float> CVarRicochetMax;
@@ -34,6 +34,18 @@ namespace PPTuning
 	// These two multiply the values from the assets, 1 by default
 	extern TAutoConsoleVariable<float> CVarWeaponDamageScale;
 	extern TAutoConsoleVariable<float> CVarWeaponFireRateScale;
+
+	// Endless enemies of the corridor level, see APPEnemySpawner
+	extern TAutoConsoleVariable<int32> CVarSpawnerEnabled;
+	extern TAutoConsoleVariable<float> CVarSpawnerPeriod;
+	extern TAutoConsoleVariable<int32> CVarSpawnerCount;
+	extern TAutoConsoleVariable<int32> CVarSpawnerMaxAlive;
+	extern TAutoConsoleVariable<int32> CVarSpawnerEnemiesPerLevel;
+	extern TAutoConsoleVariable<float> CVarSpawnerMaxDistance;
+	extern TAutoConsoleVariable<float> CVarSpawnerScreenMargin;
+	extern TAutoConsoleVariable<float> CVarEnemyBaseHealth;
+	extern TAutoConsoleVariable<float> CVarEnemyHealthPerLevel;
+	extern TAutoConsoleVariable<float> CVarEnemyLevelMultiplier;
 
 	float Get(const TAutoConsoleVariable<float>& Variable, float AssetValue);
 }

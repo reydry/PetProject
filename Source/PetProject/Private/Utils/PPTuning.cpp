@@ -25,6 +25,17 @@ namespace PPTuning
 	TAutoConsoleVariable<float> CVarWeaponDamageScale(TEXT("pp.Weapon.DamageScale"), 1.0f, TEXT("Multiplies the damage of bullets and explosions."), ECVF_Cheat);
 	TAutoConsoleVariable<float> CVarWeaponFireRateScale(TEXT("pp.Weapon.FireRateScale"), 1.0f, TEXT("Multiplies the fire rate."), ECVF_Cheat);
 
+	TAutoConsoleVariable<int32> CVarSpawnerEnabled(TEXT("pp.Spawner.Enabled"), 1, TEXT("0 stops spawning enemies."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarSpawnerPeriod(TEXT("pp.Spawner.Period"), 2.0f, TEXT("Seconds between spawns."), ECVF_Cheat);
+	TAutoConsoleVariable<int32> CVarSpawnerCount(TEXT("pp.Spawner.Count"), 2, TEXT("How many enemies appear every period."), ECVF_Cheat);
+	TAutoConsoleVariable<int32> CVarSpawnerMaxAlive(TEXT("pp.Spawner.MaxAlive"), 40, TEXT("No new enemies while this many are alive. 0: no limit."), ECVF_Cheat);
+	TAutoConsoleVariable<int32> CVarSpawnerEnemiesPerLevel(TEXT("pp.Spawner.EnemiesPerLevel"), 20, TEXT("The enemy level grows by 1 after this many spawned enemies. 0: never."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarSpawnerMaxDistance(TEXT("pp.Spawner.MaxDistance"), 5000.0f, TEXT("Enemies appear not farther than this from the player, centimeters."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarSpawnerScreenMargin(TEXT("pp.Spawner.ScreenMargin"), 250.0f, TEXT("Enemies appear at least this far from the edge of the screen, centimeters."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarEnemyBaseHealth(TEXT("pp.Enemy.BaseHealth"), -1.0f, TEXT("Health of a level 1 enemy. Negative: the value from the asset."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarEnemyHealthPerLevel(TEXT("pp.Enemy.HealthPerLevel"), 20.0f, TEXT("The fixed number in the formula: bonus health = HealthPerLevel * LevelMultiplier * (level - 1)."), ECVF_Cheat);
+	TAutoConsoleVariable<float> CVarEnemyLevelMultiplier(TEXT("pp.Enemy.LevelMultiplier"), 1.0f, TEXT("The level multiplier in the formula: bonus health = HealthPerLevel * LevelMultiplier * (level - 1)."), ECVF_Cheat);
+
 	float Get(const TAutoConsoleVariable<float>& Variable, float AssetValue)
 	{
 		const float Value = Variable.GetValueOnGameThread();
