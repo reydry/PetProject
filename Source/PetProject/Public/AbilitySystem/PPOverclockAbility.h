@@ -30,7 +30,7 @@ public:
 	virtual TStatId GetStatId() const override;
 
 protected:
-	/** Fire rate bonus of one stack. Its stack limit is the maximum number of stacks */
+	/** Has one effect stack per Overclock stack, the bonus comes from Data.FireRateBonus */
 	UPROPERTY(EditDefaultsOnly, Category = "Overclock")
 	TSubclassOf<UGameplayEffect> StackEffect;
 
@@ -39,6 +39,13 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Overclock")
 	FGameplayTag ReloadAbilityTag;
+
+	/** Fire rate bonus of one stack, 0.05 is 5% */
+	UPROPERTY(EditDefaultsOnly, Category = "Overclock", meta = (ClampMin = 0.0))
+	float FireRateBonusPerStack = 0.05f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Overclock", meta = (ClampMin = 1))
+	int32 MaxStacks = 10;
 
 	/** Seconds of shooting for one stack */
 	UPROPERTY(EditDefaultsOnly, Category = "Overclock", meta = (ClampMin = 0.1))
@@ -55,6 +62,10 @@ protected:
 private:
 	void OnAbilityCommitted(UGameplayAbility* Ability);
 	void ShortenCooldown(const UGameplayAbility& Ability, float Seconds);
+	void AddStack();
+
+	/** The bonus and the limit can be changed from the console while the player has stacks */
+	void UpdateStacks();
 	void ResetStacks();
 
 	const FGameplayAbilitySpec* FindHeldFireAbility() const;
@@ -69,4 +80,5 @@ private:
 	double CooldownEndTime = 0.0;
 	float FrameTime = 0.0f;
 	float ShootingTime = 0.0f;
+	float AppliedBonus = 0.0f;
 };

@@ -7,6 +7,7 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Utils/PPTuning.h"
 
 namespace
 {
@@ -16,6 +17,9 @@ namespace
 
 	// Keeps the next trace from hitting the wall it starts on
 	constexpr float SurfaceOffset = 1.0f;
+
+	// Protects the game from a typo in the console
+	constexpr int32 MaxCount = 50;
 
 	/** Upgrades of the shooter at the moment of the shot */
 	struct FBulletUpgrades
@@ -37,16 +41,16 @@ namespace
 
 		explicit FBulletUpgrades(const UAbilitySystemComponent& Source)
 		{
-			MaxRicochets = FMath::RoundToInt(Source.GetNumericAttribute(UPPWeaponSet::GetMaxRicochetsAttribute()));
-			RicochetDamageMultiplier = Source.GetNumericAttribute(UPPWeaponSet::GetRicochetDamageMultiplierAttribute());
-			PenetrationDamageMultiplier = Source.GetNumericAttribute(UPPWeaponSet::GetPenetrationDamageMultiplierAttribute());
-			ExplosionsPerBullet = FMath::RoundToInt(Source.GetNumericAttribute(UPPWeaponSet::GetExplosionsPerBulletAttribute()));
-			ExplosionDamageMultiplier = Source.GetNumericAttribute(UPPWeaponSet::GetExplosionDamageMultiplierAttribute());
-			ExplosionRadius = Source.GetNumericAttribute(UPPWeaponSet::GetExplosionRadiusAttribute());
-			SplitBullets = FMath::RoundToInt(Source.GetNumericAttribute(UPPWeaponSet::GetSplitBulletsAttribute()));
-			SplitDamageMultiplier = Source.GetNumericAttribute(UPPWeaponSet::GetSplitDamageMultiplierAttribute());
-			SplitAngle = Source.GetNumericAttribute(UPPWeaponSet::GetSplitAngleAttribute());
-			SplitBulletSize = Source.GetNumericAttribute(UPPWeaponSet::GetSplitBulletSizeAttribute());
+			MaxRicochets = FMath::Min(FMath::RoundToInt(PPTuning::Get(PPTuning::CVarRicochetMax, Source.GetNumericAttribute(UPPWeaponSet::GetMaxRicochetsAttribute()))), MaxCount);
+			RicochetDamageMultiplier = PPTuning::Get(PPTuning::CVarRicochetDamage, Source.GetNumericAttribute(UPPWeaponSet::GetRicochetDamageMultiplierAttribute()));
+			PenetrationDamageMultiplier = PPTuning::Get(PPTuning::CVarPenetratorDamage, Source.GetNumericAttribute(UPPWeaponSet::GetPenetrationDamageMultiplierAttribute()));
+			ExplosionsPerBullet = FMath::Min(FMath::RoundToInt(PPTuning::Get(PPTuning::CVarVolatileExplosions, Source.GetNumericAttribute(UPPWeaponSet::GetExplosionsPerBulletAttribute()))), MaxCount);
+			ExplosionDamageMultiplier = PPTuning::Get(PPTuning::CVarVolatileDamage, Source.GetNumericAttribute(UPPWeaponSet::GetExplosionDamageMultiplierAttribute()));
+			ExplosionRadius = PPTuning::Get(PPTuning::CVarVolatileRadius, Source.GetNumericAttribute(UPPWeaponSet::GetExplosionRadiusAttribute()));
+			SplitBullets = FMath::Min(FMath::RoundToInt(PPTuning::Get(PPTuning::CVarSplitterBullets, Source.GetNumericAttribute(UPPWeaponSet::GetSplitBulletsAttribute()))), MaxCount);
+			SplitDamageMultiplier = PPTuning::Get(PPTuning::CVarSplitterDamage, Source.GetNumericAttribute(UPPWeaponSet::GetSplitDamageMultiplierAttribute()));
+			SplitAngle = PPTuning::Get(PPTuning::CVarSplitterAngle, Source.GetNumericAttribute(UPPWeaponSet::GetSplitAngleAttribute()));
+			SplitBulletSize = PPTuning::Get(PPTuning::CVarSplitterSize, Source.GetNumericAttribute(UPPWeaponSet::GetSplitBulletSizeAttribute()));
 		}
 
 		bool HasAny() const

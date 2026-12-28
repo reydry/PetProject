@@ -2,6 +2,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "Upgrades/PPUpgradeCollection.h"
+#include "Utils/PPTuning.h"
 
 UPPUpgradeManagerComponent::UPPUpgradeManagerComponent()
 {
@@ -96,5 +97,19 @@ int32 UPPUpgradeManagerComponent::GetUpgradeStacks(const UPPUpgradeData* Upgrade
 
 float UPPUpgradeManagerComponent::GetWeight(const UPPUpgradeData* Upgrade) const
 {
-	return RarityWeights.FindRef(Upgrade->Rarity);
+	const float Weight = RarityWeights.FindRef(Upgrade->Rarity);
+
+	switch (Upgrade->Rarity)
+	{
+	case EPPUpgradeRarity::Common:
+		return PPTuning::Get(PPTuning::CVarWeightCommon, Weight);
+	case EPPUpgradeRarity::Rare:
+		return PPTuning::Get(PPTuning::CVarWeightRare, Weight);
+	case EPPUpgradeRarity::Epic:
+		return PPTuning::Get(PPTuning::CVarWeightEpic, Weight);
+	case EPPUpgradeRarity::Legendary:
+		return PPTuning::Get(PPTuning::CVarWeightLegendary, Weight);
+	default:
+		return Weight;
+	}
 }

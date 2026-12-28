@@ -2,6 +2,7 @@
 #include "AbilitySystemComponent.h"
 #include "Attributes/PPRogueSet.h"
 #include "Engine/World.h"
+#include "Utils/PPTuning.h"
 
 UPPOverclockAbility::UPPOverclockAbility()
 {
@@ -64,9 +65,11 @@ void UPPOverclockAbility::Tick(float DeltaTime)
 	const double Time = GetWorld()->GetTimeSeconds();
 	FrameTime = DeltaTime;
 
+	UpdateStacks();
+
 	if (IsReloading())
 	{
-		KeepStacksUntil = Time + ReloadGraceTime;
+		KeepStacksUntil = Time + PPTuning::Get(PPTuning::CVarOverclockReloadGraceTime, ReloadGraceTime);
 	}
 
 	const FGameplayAbilitySpec* FireAbility = FindHeldFireAbility();
@@ -87,20 +90,65 @@ void UPPOverclockAbility::Tick(float DeltaTime)
 		GetAbilitySystemComponentFromActorInfo()->TryActivateAbility(FireAbility->Handle);
 	}
 
-	if (LastShotTime < 0.0 || Time - LastShotTime > MaxShotInterval)
+	if (LastShotTime < 0.0 || Time - LastShotTime > PPTuning::Get(PPTuning::CVarOverclockMaxShotInterval, MaxShotInterval))
 	{
 		return;
 	}
 
 	ShootingTime += FrameTime;
 
-	while (ShootingTime >= TimePerStack)
-	{
-		ShootingTime -= TimePerStack;
+	const float StackTime = FMath::Max(PPTuning::Get(PPTuning::CVarOverclockTimePerStack, TimePerStack), 0.1f);
 
-		if (StackEffect)
+	while (ShootingTime >= StackTime)
+	{
+		ShootingTime -= StackTime;
+		AddStack();
+	}
+}
+
+void UPPOverclockAbility::AddStack()
+{
+	const int32 StackLimit = FMath::RoundToInt(PPTuning::Get(PPTuning::CVarOverclockMaxStacks, MaxStacks));
+	const int32 Stacks = StackHandle.IsValid() ? GetAbilitySystemComponentFromActorInfo()->GetCurrentStackCount(StackHandle) : 0;
+
+	if (!StackEffect || Stacks >= StackLimit)
+	{
+		return;
+	}
+
+	AppliedBonus = PPTuning::Get(PPTuning::CVarOverclockBonus, FireRateBonusPerStack);
+
+	const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(StackEffect);
+	Spec.Data->SetSetByCallerMagnitude(FGameplayTag::RequestGameplayTag("Data.FireRateBonus"), AppliedBonus);
+	StackHandle = ApplyGameplayEffectSpecToOwner(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, Spec);
+}
+
+void UPPOverclockAbility::UpdateStacks()
+{
+	if (!StackHandle.IsValid())
+	{
+		return;
+	}
+
+	UAbilitySystemComponent* AbilitySystem = GetAbilitySystemComponentFromActorInfo();
+	const float Bonus = PPTuning::Get(PPTuning::CVarOverclockBonus, FireRateBonusPerStack);
+
+	if (Bonus != AppliedBonus)
+	{
+		AppliedBonus = Bonus;
+		AbilitySystem->UpdateActiveGameplayEffectSetByCallerMagnitude(StackHandle, FGameplayTag::RequestGameplayTag("Data.FireRateBonus"), Bonus);
+	}
+
+	const int32 StackLimit = FMath::RoundToInt(PPTuning::Get(PPTuning::CVarOverclockMaxStacks, MaxStacks));
+	const int32 ExtraStacks = AbilitySystem->GetCurrentStackCount(StackHandle) - StackLimit;
+
+	if (ExtraStacks > 0)
+	{
+		AbilitySystem->RemoveActiveGameplayEffect(StackHandle, ExtraStacks);
+
+		if (StackLimit <= 0)
 		{
-			StackHandle = ApplyGameplayEffectToOwner(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, StackEffect.GetDefaultObject(), 1.0f);
+			StackHandle.Invalidate();
 		}
 	}
 }
