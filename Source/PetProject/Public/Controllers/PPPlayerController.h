@@ -8,6 +8,7 @@
 
 class UInputMappingContext;
 class UInputAction;
+class UPPHUDComponent;
 class UPPInventoryComponent;
 class UPPLevelUpComponent;
 class UPPPauseMenuWidget;
@@ -48,6 +49,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UPPLevelUpComponent* LevelUpComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPPHUDComponent* HUDComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	UInputMappingContext* DefaultMappingContext;

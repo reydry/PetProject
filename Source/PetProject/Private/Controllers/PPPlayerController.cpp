@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/InputSettings.h"
 #include "PPInventoryComponent.h"
+#include "Components/PPHUDComponent.h"
 #include "Components/PPLevelUpComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "Input/CommonUIActionRouterBase.h"
@@ -26,6 +27,7 @@ APPPlayerController::APPPlayerController()
 
 	InventoryComponent = CreateDefaultSubobject<UPPInventoryComponent>(TEXT("PPInventory"));
 	LevelUpComponent = CreateDefaultSubobject<UPPLevelUpComponent>(TEXT("PPLevelUp"));
+	HUDComponent = CreateDefaultSubobject<UPPHUDComponent>(TEXT("PPHUD"));
 }
 
 void APPPlayerController::BeginPlay()
@@ -92,6 +94,7 @@ void APPPlayerController::OpenPauseMenu()
 	PauseMenuWidget->AddToViewport(PauseMenuWidgetZOrder);
 
 	PauseForMenu();
+	HUDComponent->SetHUDVisible(false);
 	PauseMenuWidget->ActivateWidget();
 }
 
@@ -101,6 +104,7 @@ void APPPlayerController::HandlePauseMenuClosed()
 	PauseMenuWidget->RemoveFromParent();
 	PauseMenuWidget = nullptr;
 
+	HUDComponent->SetHUDVisible(true);
 	ResumeFromMenu();
 }
 

@@ -8,9 +8,9 @@ public class PetProject : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "CommonInput", "CommonUI" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "CommonInput", "CommonUI", "DeveloperSettings", "FieldNotification", "ModelViewViewModel", "Slate", "SlateCore", "UMG" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] {  "GameplayAbilities", "GameplayTags", "GameplayTasks", "AIModule", "StateTreeModule", "GameplayStateTreeModule", "Slate", "SlateCore", "UMG",});
+		PrivateDependencyModuleNames.AddRange(new string[] {  "GameplayAbilities", "GameplayTags", "GameplayTasks", "AIModule", "StateTreeModule", "GameplayStateTreeModule" });
 
         PublicDefinitions.Add("ALLOW_LOG_FILE=1");
         // Uncomment if you are using Slate UI
