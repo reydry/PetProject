@@ -11,6 +11,14 @@
 #include "GameFramework/InputSettings.h"
 #include "PPInventoryComponent.h"
 #include "Components/PPLevelUpComponent.h"
+#include "Blueprint/UserWidget.h"
+#include "Input/CommonUIActionRouterBase.h"
+#include "UI/PPPauseMenuWidget.h"
+
+namespace
+{
+	constexpr int32 PauseMenuWidgetZOrder = 100;
+}
 
 APPPlayerController::APPPlayerController()
 {
@@ -43,7 +51,57 @@ void APPPlayerController::SetupInputComponent()
 		EnhancedInputComponent->BindAction(Movement, ETriggerEvent::Triggered, this, &ThisClass::MoveInput);
 		EnhancedInputComponent->BindAction(Look, ETriggerEvent::Triggered, this, &ThisClass::LookInput);
 		EnhancedInputComponent->BindAction(IA_Look_Gamepad, ETriggerEvent::Triggered, this, &ThisClass::Look_Gamepad);
+		EnhancedInputComponent->BindAction(PauseMenuAction, ETriggerEvent::Started, this, &ThisClass::OpenPauseMenu);
 	}
+}
+
+void APPPlayerController::PauseForMenu()
+{
+	// The menu takes the focus, so the game would never see the release of a button that is held now
+	FlushPressedKeys();
+	SetPause(true);
+}
+
+void APPPlayerController::ResumeFromMenu()
+{
+	SetPause(false);
+
+	// There is no gameplay widget that would bring the game input back, so it is restored here
+	if (UCommonUIActionRouterBase* ActionRouter = ULocalPlayer::GetSubsystem<UCommonUIActionRouterBase>(GetLocalPlayer()))
+	{
+		ActionRouter->SetActiveUIInputConfig(FUIInputConfig(ECommonInputMode::Game, EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown), this);
+	}
+}
+
+void APPPlayerController::OpenPauseMenu()
+{
+	// The level up window pauses the game too
+	if (IsPaused() || !IsValid(PauseMenuWidgetClass))
+	{
+		return;
+	}
+
+	PauseMenuWidget = CreateWidget<UPPPauseMenuWidget>(this, PauseMenuWidgetClass);
+
+	if (!IsValid(PauseMenuWidget))
+	{
+		return;
+	}
+
+	PauseMenuWidget->OnDeactivated().AddUObject(this, &ThisClass::HandlePauseMenuClosed);
+	PauseMenuWidget->AddToViewport(PauseMenuWidgetZOrder);
+
+	PauseForMenu();
+	PauseMenuWidget->ActivateWidget();
+}
+
+void APPPlayerController::HandlePauseMenuClosed()
+{
+	PauseMenuWidget->OnDeactivated().RemoveAll(this);
+	PauseMenuWidget->RemoveFromParent();
+	PauseMenuWidget = nullptr;
+
+	ResumeFromMenu();
 }
 
 void APPPlayerController::MoveInput(const FInputActionValue& InputActionValue)

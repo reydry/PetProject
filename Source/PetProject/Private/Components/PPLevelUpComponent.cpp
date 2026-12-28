@@ -1,8 +1,7 @@
 #include "Components/PPLevelUpComponent.h"
 #include "Attributes/PPRogueSet.h"
 #include "Blueprint/UserWidget.h"
-#include "Blueprint/WidgetBlueprintLibrary.h"
-#include "GameFramework/PlayerController.h"
+#include "Controllers/PPPlayerController.h"
 #include "PlayerState/PPRLPlayerState.h"
 #include "UI/PPLevelUpWidget.h"
 
@@ -63,7 +62,7 @@ void UPPLevelUpComponent::HandleLevelUp()
 
 void UPPLevelUpComponent::ShowNextChoice()
 {
-	APlayerController* Controller = GetOwner<APlayerController>();
+	APPPlayerController* Controller = GetOwner<APPPlayerController>();
 
 	LevelUpWidget = CreateWidget<UPPLevelUpWidget>(Controller, LevelUpWidgetClass);
 
@@ -76,17 +75,17 @@ void UPPLevelUpComponent::ShowNextChoice()
 	LevelUpWidget->OnSlotSelected.AddDynamic(this, &ThisClass::HandleSlotSelected);
 	LevelUpWidget->AddToViewport(LevelUpWidgetZOrder);
 
-	// The window takes the focus, so the game would never see the release of a button that is held now
-	Controller->FlushPressedKeys();
-	Controller->SetPause(true);
+	Controller->PauseForMenu();
 
-	LevelUpWidget->FocusFirstSlot();
+	// Shows the cursor and focuses the first slot, see GetDesiredInputConfig of the widget
+	LevelUpWidget->ActivateWidget();
 }
 
 void UPPLevelUpComponent::HandleSlotSelected(int32 SlotIndex)
 {
 	--PendingChoices;
 
+	LevelUpWidget->DeactivateWidget();
 	LevelUpWidget->RemoveFromParent();
 	LevelUpWidget = nullptr;
 
@@ -98,12 +97,6 @@ void UPPLevelUpComponent::HandleSlotSelected(int32 SlotIndex)
 	}
 	else
 	{
-		FinishChoices();
+		GetOwner<APPPlayerController>()->ResumeFromMenu();
 	}
-}
-
-void UPPLevelUpComponent::FinishChoices()
-{
-	GetOwner<APlayerController>()->SetPause(false);
-	UWidgetBlueprintLibrary::SetFocusToGameViewport();
 }

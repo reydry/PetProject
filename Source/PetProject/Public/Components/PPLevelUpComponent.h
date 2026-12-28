@@ -37,7 +37,6 @@ private:
 	void HandleSlotSelected(int32 SlotIndex);
 
 	void ShowNextChoice();
-	void FinishChoices();
 
 	UPROPERTY()
 	UPPRogueSet* RogueSet = nullptr;

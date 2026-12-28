@@ -1,5 +1,7 @@
 #include "UI/PPLevelUpWidget.h"
 #include "UI/PPUpgradeSlotWidget.h"
+#include "Input/CommonUIInputTypes.h"
+#include "Input/UIActionBindingHandle.h"
 
 void UPPLevelUpWidget::NativeOnInitialized()
 {
@@ -9,14 +11,18 @@ void UPPLevelUpWidget::NativeOnInitialized()
 
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(UpgradeSlots); ++Index)
 	{
-		UpgradeSlots[Index]->Init(Index);
-		UpgradeSlots[Index]->OnClicked.AddUObject(this, &ThisClass::HandleSlotClicked);
+		UpgradeSlots[Index]->OnClicked().AddUObject(this, &ThisClass::HandleSlotClicked, Index);
 	}
 }
 
-void UPPLevelUpWidget::FocusFirstSlot()
+TOptional<FUIInputConfig> UPPLevelUpWidget::GetDesiredInputConfig() const
 {
-	UpgradeSlot0->FocusSlot();
+	return FUIInputConfig(ECommonInputMode::Menu, EMouseCaptureMode::NoCapture);
+}
+
+UWidget* UPPLevelUpWidget::NativeGetDesiredFocusTarget() const
+{
+	return UpgradeSlot0;
 }
 
 void UPPLevelUpWidget::HandleSlotClicked(int32 SlotIndex)

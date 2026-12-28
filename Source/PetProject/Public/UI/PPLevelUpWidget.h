@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "CommonActivatableWidget.h"
 #include "PPLevelUpWidget.generated.h"
 
 class UPPUpgradeSlotWidget;
@@ -10,18 +10,19 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnUpgradeSlotSelectedSignature, int
 
 /** Level up window with three upgrade slots, only one of them can be picked */
 UCLASS(Abstract)
-class PETPROJECT_API UPPLevelUpWidget : public UUserWidget
+class PETPROJECT_API UPPLevelUpWidget : public UCommonActivatableWidget
 {
 	GENERATED_BODY()
 
 public:
-	void FocusFirstSlot();
+	virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override;
 
 	UPROPERTY(BlueprintAssignable)
 	FOnUpgradeSlotSelectedSignature OnSlotSelected;
 
 protected:
 	virtual void NativeOnInitialized() override;
+	virtual UWidget* NativeGetDesiredFocusTarget() const override;
 
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	UPPUpgradeSlotWidget* UpgradeSlot0;

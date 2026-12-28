@@ -10,6 +10,7 @@ class UInputMappingContext;
 class UInputAction;
 class UPPInventoryComponent;
 class UPPLevelUpComponent;
+class UPPPauseMenuWidget;
 struct FInputActionValue;
 
 UCLASS()
@@ -19,6 +20,12 @@ class PETPROJECT_API APPPlayerController : public APlayerController
 	
 public:
 	APPPlayerController();
+
+	/** Pauses the game for a menu widget, the widget itself switches the input with its desired input config */
+	void PauseForMenu();
+
+	/** Unpauses the game and gives the input back to it after the last menu is closed */
+	void ResumeFromMenu();
 
 protected:
 	virtual void SetupInputComponent() override;
@@ -30,6 +37,10 @@ protected:
 	virtual void LookInput(const FInputActionValue& InputActionValue);
 
 	virtual void Look_Gamepad(const FInputActionValue& InputActionValue);
+
+	void OpenPauseMenu();
+
+	void HandlePauseMenuClosed();
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -49,4 +60,14 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	UInputAction* IA_Look_Gamepad;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
+	UInputAction* PauseMenuAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = UI)
+	TSubclassOf<UPPPauseMenuWidget> PauseMenuWidgetClass;
+
+private:
+	UPROPERTY()
+	UPPPauseMenuWidget* PauseMenuWidget = nullptr;
 };
