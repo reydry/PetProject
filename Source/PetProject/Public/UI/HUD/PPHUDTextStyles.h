@@ -4,14 +4,14 @@
 #include "CommonTextBlock.h"
 #include "PPHUDTextStyles.generated.h"
 
-/** Text styles of the HUD. The fonts are expected in /Game/UI/Fonts, the engine font is used until they are imported. */
+/** Base of the text styles of the HUD and the menus, all of them use the default engine font */
 UCLASS(Abstract)
 class PETPROJECT_API UPPHUDTextStyle : public UCommonTextStyle
 {
 	GENERATED_BODY()
 
 protected:
-	void Setup(const TCHAR* Weight, float Size, const FLinearColor& TextColor, bool bShadow = true);
+	void Setup(float Size, const FLinearColor& TextColor, bool bShadow = true);
 };
 
 /** Big numbers of health and ammo */
