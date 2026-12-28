@@ -1,8 +1,8 @@
 #include "UI/PPPauseMenuWidget.h"
 #include "CommonButtonBase.h"
-#include "Input/CommonUIInputTypes.h"
 #include "InputCoreTypes.h"
-#include "Kismet/GameplayStatics.h"
+#include "UI/ViewModels/PPPauseMenuViewModel.h"
+#include "UI/ViewModels/PPViewModelCollection.h"
 
 UPPPauseMenuWidget::UPPPauseMenuWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -15,18 +15,20 @@ void UPPPauseMenuWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 
-	ResumeButton->OnClicked().AddUObject(this, &ThisClass::HandleResumeClicked);
-	MainMenuButton->OnClicked().AddUObject(this, &ThisClass::HandleMainMenuClicked);
-}
+	ViewModel = PPViewModelCollection::Find<UPPPauseMenuViewModel>(*this, UPPPauseMenuViewModel::Name);
 
-TOptional<FUIInputConfig> UPPPauseMenuWidget::GetDesiredInputConfig() const
-{
-	return FUIInputConfig(ECommonInputMode::Menu, EMouseCaptureMode::NoCapture);
+	if (IsValid(ViewModel))
+	{
+		ResumeButton->OnClicked().AddUObject(ViewModel, &UPPPauseMenuViewModel::Resume);
+		MainMenuButton->OnClicked().AddUObject(ViewModel, &UPPPauseMenuViewModel::ExitToMenu);
+	}
 }
 
 UWidget* UPPPauseMenuWidget::NativeGetDesiredFocusTarget() const
 {
-	return ResumeButton;
+	// Only menu buttons can be highlighted, other buttons need a target too
+	UWidget* FocusTarget = Super::NativeGetDesiredFocusTarget();
+	return IsValid(FocusTarget) ? FocusTarget : ResumeButton;
 }
 
 FReply UPPPauseMenuWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FKeyEvent& InKeyEvent)
@@ -34,19 +36,23 @@ FReply UPPPauseMenuWidget::NativeOnKeyDown(const FGeometry& InGeometry, const FK
 	// The key that opened the menu may still be held, so its repeats are ignored
 	if (!InKeyEvent.IsRepeat() && CloseKeys.Contains(InKeyEvent.GetKey()))
 	{
-		DeactivateWidget();
+		Resume();
 		return FReply::Handled();
 	}
 
 	return Super::NativeOnKeyDown(InGeometry, InKeyEvent);
 }
 
-void UPPPauseMenuWidget::HandleResumeClicked()
+bool UPPPauseMenuWidget::NativeOnHandleBackAction()
 {
-	DeactivateWidget();
+	Resume();
+	return true;
 }
 
-void UPPPauseMenuWidget::HandleMainMenuClicked()
+void UPPPauseMenuWidget::Resume()
 {
-	UGameplayStatics::OpenLevelBySoftObjectPtr(this, MainMenuLevel);
+	if (IsValid(ViewModel))
+	{
+		ViewModel->Resume();
+	}
 }

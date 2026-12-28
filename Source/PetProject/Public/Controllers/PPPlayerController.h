@@ -11,6 +11,8 @@ class UInputAction;
 class UPPHUDComponent;
 class UPPInventoryComponent;
 class UPPLevelUpComponent;
+class UPPConfirmExitWidget;
+class UPPPauseMenuViewModel;
 class UPPPauseMenuWidget;
 struct FInputActionValue;
 
@@ -43,6 +45,13 @@ protected:
 
 	void HandlePauseMenuClosed();
 
+	void HandleResumeRequested();
+	void HandleExitToMenuRequested();
+
+	void CloseConfirmExit();
+
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UPPInventoryComponent* InventoryComponent;
@@ -71,7 +80,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = UI)
 	TSubclassOf<UPPPauseMenuWidget> PauseMenuWidgetClass;
 
+	/** Without it the pause menu exits at once */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = UI)
+	TSubclassOf<UPPConfirmExitWidget> ConfirmExitWidgetClass;
+
 private:
+	void RestoreGameInput();
+
 	UPROPERTY()
 	UPPPauseMenuWidget* PauseMenuWidget = nullptr;
+
+	UPROPERTY()
+	UPPConfirmExitWidget* ConfirmExitWidget = nullptr;
+
+	UPROPERTY()
+	UPPPauseMenuViewModel* PauseMenuViewModel = nullptr;
 };

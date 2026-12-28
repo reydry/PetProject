@@ -14,11 +14,16 @@
 #include "Components/PPLevelUpComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "Input/CommonUIActionRouterBase.h"
+#include "Engine/GameInstance.h"
+#include "UI/Menu/PPConfirmExitWidget.h"
+#include "UI/Menu/PPMenuSubsystem.h"
 #include "UI/PPPauseMenuWidget.h"
+#include "UI/ViewModels/PPPauseMenuViewModel.h"
 
 namespace
 {
 	constexpr int32 PauseMenuWidgetZOrder = 100;
+	constexpr int32 ConfirmExitWidgetZOrder = 101;
 }
 
 APPPlayerController::APPPlayerController()
@@ -40,6 +45,29 @@ void APPPlayerController::BeginPlay()
 	{
 		Subsystem->AddMappingContext(DefaultMappingContext, 0);
 	}
+
+	if (const UPPMenuSubsystem* MenuSubsystem = UGameInstance::GetSubsystem<UPPMenuSubsystem>(GetGameInstance()))
+	{
+		PauseMenuViewModel = MenuSubsystem->GetPauseMenuViewModel();
+		PauseMenuViewModel->OnResumeRequested.AddUObject(this, &ThisClass::HandleResumeRequested);
+		PauseMenuViewModel->OnExitToMenuRequested.AddUObject(this, &ThisClass::HandleExitToMenuRequested);
+		PauseMenuViewModel->OnCancelExitRequested.AddUObject(this, &ThisClass::CloseConfirmExit);
+	}
+
+	// The main menu leaves its mouse capture mode to the level that it opens
+	RestoreGameInput();
+}
+
+void APPPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (IsValid(PauseMenuViewModel))
+	{
+		PauseMenuViewModel->OnResumeRequested.RemoveAll(this);
+		PauseMenuViewModel->OnExitToMenuRequested.RemoveAll(this);
+		PauseMenuViewModel->OnCancelExitRequested.RemoveAll(this);
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
 
 void APPPlayerController::SetupInputComponent()
@@ -67,7 +95,11 @@ void APPPlayerController::PauseForMenu()
 void APPPlayerController::ResumeFromMenu()
 {
 	SetPause(false);
+	RestoreGameInput();
+}
 
+void APPPlayerController::RestoreGameInput()
+{
 	// There is no gameplay widget that would bring the game input back, so it is restored here
 	if (UCommonUIActionRouterBase* ActionRouter = ULocalPlayer::GetSubsystem<UCommonUIActionRouterBase>(GetLocalPlayer()))
 	{
@@ -98,8 +130,50 @@ void APPPlayerController::OpenPauseMenu()
 	PauseMenuWidget->ActivateWidget();
 }
 
+void APPPlayerController::HandleResumeRequested()
+{
+	if (IsValid(PauseMenuWidget))
+	{
+		PauseMenuWidget->DeactivateWidget();
+	}
+}
+
+void APPPlayerController::HandleExitToMenuRequested()
+{
+	if (!IsValid(ConfirmExitWidgetClass))
+	{
+		PauseMenuViewModel->ConfirmExit();
+		return;
+	}
+
+	if (IsValid(ConfirmExitWidget))
+	{
+		return;
+	}
+
+	ConfirmExitWidget = CreateWidget<UPPConfirmExitWidget>(this, ConfirmExitWidgetClass);
+
+	if (IsValid(ConfirmExitWidget))
+	{
+		ConfirmExitWidget->AddToViewport(ConfirmExitWidgetZOrder);
+		ConfirmExitWidget->ActivateWidget();
+	}
+}
+
+void APPPlayerController::CloseConfirmExit()
+{
+	if (IsValid(ConfirmExitWidget))
+	{
+		ConfirmExitWidget->DeactivateWidget();
+		ConfirmExitWidget->RemoveFromParent();
+		ConfirmExitWidget = nullptr;
+	}
+}
+
 void APPPlayerController::HandlePauseMenuClosed()
 {
+	CloseConfirmExit();
+
 	PauseMenuWidget->OnDeactivated().RemoveAll(this);
 	PauseMenuWidget->RemoveFromParent();
 	PauseMenuWidget = nullptr;
