@@ -10,12 +10,14 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/InputSettings.h"
 #include "PPInventoryComponent.h"
+#include "Components/PPLevelUpComponent.h"
 
 APPPlayerController::APPPlayerController()
 {
 	bShowMouseCursor = true;
 
 	InventoryComponent = CreateDefaultSubobject<UPPInventoryComponent>(TEXT("PPInventory"));
+	LevelUpComponent = CreateDefaultSubobject<UPPLevelUpComponent>(TEXT("PPLevelUp"));
 }
 
 void APPPlayerController::BeginPlay()

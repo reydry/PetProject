@@ -9,6 +9,7 @@
 class UInputMappingContext;
 class UInputAction;
 class UPPInventoryComponent;
+class UPPLevelUpComponent;
 struct FInputActionValue;
 
 UCLASS()
@@ -33,6 +34,9 @@ protected:
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UPPInventoryComponent* InventoryComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UPPLevelUpComponent* LevelUpComponent;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	UInputMappingContext* DefaultMappingContext;

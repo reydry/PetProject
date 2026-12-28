@@ -17,7 +17,10 @@ void UPPRogueSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData
 
 		OnHealthChangedDelegate.Broadcast(Instigator, GetHealth(), GetMaxHealth());
 
-		if (FMath::IsNearlyZero(GetHealth()))
+		const bool bWasOutOfHealth = bIsOutOfHealth;
+		bIsOutOfHealth = FMath::IsNearlyZero(GetHealth());
+
+		if (bIsOutOfHealth && !bWasOutOfHealth)
 		{
 			FGameplayEventData Payload;
 
@@ -26,6 +29,20 @@ void UPPRogueSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData
 			Payload.Target = GetOwningActor();
 
 			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetOwningActor(), FGameplayTag::RequestGameplayTag("Ability.Death"), Payload);
+		}
+	}
+
+	if (Data.EvaluatedData.Attribute == GetXperienceAttribute())
+	{
+		SetXperience(FMath::Max(GetXperience(), 0.0f));
+
+		// MaxXperience is not set for characters that do not level up
+		if (GetMaxXperience() > 0.0f && GetXperience() >= GetMaxXperience())
+		{
+			SetLevel(GetLevel() + 1.0f);
+			SetXperience(0.0f);
+
+			OnLevelUpDelegate.Broadcast();
 		}
 	}
 }
